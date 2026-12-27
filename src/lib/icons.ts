@@ -4,9 +4,20 @@
 // Outline glyphs are drawn in that script; simple-icons carries no LinkedIn
 // (trademark policy) and no Luma.
 
-export type IconName = "github" | "x" | "instagram" | "youtube" | "discord" | "whatsapp" | "website" | "linkedin" | "cal" | "luma" | "link"
+export type IconName =
+  | "github"
+  | "x"
+  | "instagram"
+  | "youtube"
+  | "discord"
+  | "whatsapp"
+  | "website"
+  | "linkedin"
+  | "cal"
+  | "luma"
+  | "link";
 
-export type Icon = { path: string; filled: boolean }
+export type Icon = { path: string; filled: boolean };
 
 export const icons: Record<IconName, Icon> = {
   github: {
@@ -53,7 +64,7 @@ export const icons: Record<IconName, Icon> = {
     path: "M10.5 13.5a3.75 3.75 0 0 0 5.3 0l2.8-2.8a3.75 3.75 0 0 0-5.3-5.3l-1.4 1.4 M13.5 10.5a3.75 3.75 0 0 0-5.3 0l-2.8 2.8a3.75 3.75 0 0 0 5.3 5.3l1.4-1.4",
     filled: false,
   },
-}
+};
 
 /** Socials are keyed by the label crafter.run publishes. */
 export const SOCIAL_ICONS: Record<string, IconName> = {
@@ -66,8 +77,8 @@ export const SOCIAL_ICONS: Record<string, IconName> = {
   Luma: "luma",
   Research: "link",
   LinkedIn: "linkedin",
-}
+};
 
 export function iconForSocial(label: string): IconName {
-  return SOCIAL_ICONS[label] ?? "link"
+  return SOCIAL_ICONS[label] ?? "link";
 }

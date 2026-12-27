@@ -8,12 +8,18 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "sync": "node scripts/sync.mjs"
+    "sync": "node scripts/sync.mjs",
+    "lint": "bun lint --no-script",
+    "format": "bun fmt --no-script",
+    "format:check": "bun fmt --no-script --check",
+    "typecheck": "astro sync && bun check",
+    "check": "bun lint --no-script && bun fmt --no-script --check && astro sync && bun check --no-script"
   },
   "dependencies": {
     "astro": "^5"
   },
   "devDependencies": {
+    "@types/node": "^22",
     "sharp": "^0.34.0",
     "simple-icons": "^16.29.0"
   }

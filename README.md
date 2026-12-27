@@ -24,11 +24,11 @@ render `/undefined`, because the main site is mid-deploy.
 Because the snapshot is load-bearing until then, it is never hand-edited.
 `npm run sync` refreshes it through three tiers, in order:
 
-| # | Source | When |
-|---|---|---|
-| 1 | `https://crafter.run/links.json` | Once #81 ships — the intended path |
-| 2 | `lib/team.ts` + `lib/site.ts`, raw from GitHub | Today. Parsed by `scripts/derive-snapshot.mjs` into the exact shape tier 1 will return |
-| 3 | The committed snapshot | Everything upstream is unreachable |
+| #   | Source                                         | When                                                                                   |
+| --- | ---------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 1   | `https://crafter.run/links.json`               | Once #81 ships — the intended path                                                     |
+| 2   | `lib/team.ts` + `lib/site.ts`, raw from GitHub | Today. Parsed by `scripts/derive-snapshot.mjs` into the exact shape tier 1 will return |
+| 3   | The committed snapshot                         | Everything upstream is unreachable                                                     |
 
 Tier 2 exists so the fallback stays refreshable while there is no endpoint to
 fetch. Its parsers throw if they match nothing, so an upstream refactor fails
