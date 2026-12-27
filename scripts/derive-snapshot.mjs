@@ -14,84 +14,92 @@
  * refactor upstream fails loudly here instead of silently emptying the site.
  */
 
-const LINK_KINDS = ["website", "github", "x", "linkedin", "instagram", "cal"]
+const LINK_KINDS = ["website", "github", "x", "linkedin", "instagram", "cal"];
 
 // Scalar member fields sit at exactly 4-space indentation. Nested objects
 // (projects, stack, listening) are deeper, which is what stops a project's
 // `name` from being read as the member's.
 const MEMBER_SCALAR =
-  /^ {4}(username|name|role|location|image|github|linkedin|x|instagram|website|cal|joinedYear): (.+?),?$/
+  /^ {4}(username|name|role|location|image|github|linkedin|x|instagram|website|cal|joinedYear): (.+?),?$/;
 
 export function parseMembers(teamSource) {
-  const members = []
-  let current = null
+  const members = [];
+  let current = null;
 
   for (const line of teamSource.split("\n")) {
-    const match = line.match(MEMBER_SCALAR)
-    if (!match) continue
+    const match = line.match(MEMBER_SCALAR);
+    if (!match) continue;
 
-    const [, key, raw] = match
+    const [, key, raw] = match;
     if (key === "username") {
-      current = {}
-      members.push(current)
+      current = {};
+      members.push(current);
     }
-    if (!current) continue
+    if (!current) continue;
 
-    current[key] = raw.startsWith('"') ? raw.slice(1, -1) : Number(raw)
+    current[key] = raw.startsWith('"') ? raw.slice(1, -1) : Number(raw);
   }
 
-  if (members.length === 0) throw new Error("lib/team.ts: no members parsed - the file shape changed")
-  return members
+  if (members.length === 0)
+    throw new Error("lib/team.ts: no members parsed - the file shape changed");
+  return members;
 }
 
 export function parseSocials(siteSource) {
   // Scoped to the `socials` block: the locale switcher below it uses the exact
   // same `{ label, href }` shape and would otherwise fold EN/ES/PT/ZH/JA in.
-  const block = siteSource.match(/export const socials = \[([\s\S]*?)\] as const/)
-  if (!block) throw new Error("lib/site.ts: could not locate the socials array")
+  const block = siteSource.match(
+    /export const socials = \[([\s\S]*?)\] as const/,
+  );
+  if (!block)
+    throw new Error("lib/site.ts: could not locate the socials array");
 
-  const socials = [...block[1].matchAll(/\{ label: "(.+?)", href: "(.+?)" \}/g)].map(([, label, href]) => ({
+  const socials = [
+    ...block[1].matchAll(/\{ label: "(.+?)", href: "(.+?)" \}/g),
+  ].map(([, label, href]) => ({
     label,
     href,
-  }))
+  }));
 
-  if (socials.length === 0) throw new Error("lib/site.ts: socials array parsed empty")
-  return socials
+  if (socials.length === 0)
+    throw new Error("lib/site.ts: socials array parsed empty");
+  return socials;
 }
 
 export function parseProducts(siteSource) {
-  const products = []
-  let product = null
+  const products = [];
+  let product = null;
 
   for (const line of siteSource.split("\n")) {
-    const slug = line.match(/^ {4}slug: "(.+?)",$/)
+    const slug = line.match(/^ {4}slug: "(.+?)",$/);
     if (slug) {
-      product = { slug: slug[1] }
-      products.push(product)
-      continue
+      product = { slug: slug[1] };
+      products.push(product);
+      continue;
     }
-    if (!product) continue
+    if (!product) continue;
 
-    const title = line.match(/^ {4}title: "(.+?)",$/)
-    if (title) product.title = title[1]
+    const title = line.match(/^ {4}title: "(.+?)",$/);
+    if (title) product.title = title[1];
 
-    const tagline = line.match(/^ {4}tagline: \{ en: "(.+?)"/)
-    if (tagline) product.tagline = tagline[1]
+    const tagline = line.match(/^ {4}tagline: \{ en: "(.+?)"/);
+    if (tagline) product.tagline = tagline[1];
 
-    const url = line.match(/^ {4}url: "(.+?)",$/)
-    if (url) product.url = url[1]
+    const url = line.match(/^ {4}url: "(.+?)",$/);
+    if (url) product.url = url[1];
 
-    const sourceUrl = line.match(/^ {4}sourceUrl: "(.+?)",$/)
-    if (sourceUrl) product.sourceUrl = sourceUrl[1]
+    const sourceUrl = line.match(/^ {4}sourceUrl: "(.+?)",$/);
+    if (sourceUrl) product.sourceUrl = sourceUrl[1];
   }
 
-  const usable = products.filter((entry) => entry.url && entry.title)
-  if (usable.length === 0) throw new Error("lib/site.ts: no products parsed - the file shape changed")
-  return usable
+  const usable = products.filter((entry) => entry.url && entry.title);
+  if (usable.length === 0)
+    throw new Error("lib/site.ts: no products parsed - the file shape changed");
+  return usable;
 }
 
 export function deriveSnapshot({ teamSource, siteSource }) {
-  const members = parseMembers(teamSource)
+  const members = parseMembers(teamSource);
 
   return {
     generatedAt: new Date().toISOString(),
@@ -119,7 +127,9 @@ export function deriveSnapshot({ teamSource, siteSource }) {
       image: member.image ? `https://crafter.run${member.image}` : null,
       url: `https://crafter.run/en/team/${member.username}`,
       joinedYear: member.joinedYear ?? null,
-      links: LINK_KINDS.flatMap((kind) => (member[kind] ? [{ kind, href: member[kind] }] : [])),
+      links: LINK_KINDS.flatMap((kind) =>
+        member[kind] ? [{ kind, href: member[kind] }] : [],
+      ),
     })),
-  }
+  };
 }
